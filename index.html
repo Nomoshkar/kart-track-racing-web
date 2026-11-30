@@ -36,7 +36,7 @@
         <div id="hud-top-left" class="hud-panel">
             <div class="hud-row">
                 <span class="hud-label">LAP</span>
-                <span class="hud-big"><span id="lapNow">1</span><span class="hud-dim">/<span id="lapTotal">3</span></span></span>
+                <span class="hud-big"><span id="lapNow">1</span><span class="hud-dim">/<span id="lapTotal">3</span></span><span id="sectorNow" class="sector-inline">S1</span></span>
             </div>
             <div class="hud-row">
                 <span class="hud-label">TIME</span>
@@ -45,6 +45,10 @@
             <div class="hud-row">
                 <span class="hud-label">BEST</span>
                 <span class="hud-mid hud-cyan" id="bestLap">--:--.--</span>
+            </div>
+            <div class="hud-row">
+                <span class="hud-label">RACE</span>
+                <span class="hud-mid" id="raceTime">0:00.00</span>
             </div>
             <div id="trackProgress" aria-hidden="true">
                 <div id="trackProgressFill"></div>
@@ -57,11 +61,16 @@
         </div>
 
         <div id="hud-top-right">
-            <canvas id="minimap" width="190" height="190"></canvas>
+            <canvas id="minimap" width="380" height="380" aria-label="Circuit minimap"></canvas>
             <div id="positionBadge" class="medal-p4">
                 <span class="position-prefix">POS</span>
                 <span id="positionValue">4</span><span id="positionSuffix">th</span>
+                <span id="positionGap" class="position-gap"></span>
             </div>
+            <button id="pauseButton" class="hud-icon-btn" type="button"
+                    aria-label="Pause race" title="Pause (Esc / P)">
+                <span aria-hidden="true">❚❚</span>
+            </button>
         </div>
 
         <div id="hud-bottom-right" class="hud-panel speedo">
@@ -95,7 +104,7 @@
     <div id="wrongWay" class="hidden">⟲ WRONG WAY</div>
 
     <!-- ══ Toast notifications ══ -->
-    <div id="toast" class="hidden"></div>
+    <div id="toast" class="hidden" role="status" aria-live="polite"></div>
 
     <!-- ══ Start screen / main menu ══ -->
     <div id="startScreen">
@@ -173,8 +182,9 @@
                 <div class="control-row"><span class="key">S / ↓</span><span>Brake / Reverse</span></div>
                 <div class="control-row"><span class="key">A · D / ← · →</span><span>Steer — corners are yours!</span></div>
                 <div class="control-row"><span class="key">SHIFT</span><span>Drift — hold in a turn for a mini-turbo</span></div>
+                <div class="control-row"><span class="key">C / V</span><span>Look back · <b>ESC / P</b> Pause · <b>R</b> Restart</span></div>
                 <div class="control-row"><span class="key">📱 TAP / DRAG</span><span>Touch = left stick steer + GAS/BRAKE/DRIFT buttons</span></div>
-                <div class="control-row"><span class="key">M · F</span><span>Mute · Fullscreen — Esc exits</span></div>
+                <div class="control-row"><span class="key">M · F</span><span>Mute · Fullscreen · Gamepads supported</span></div>
             </div>
 
             <div class="menu-start-dock">
@@ -196,6 +206,19 @@
                         </svg>
                         <span class="fs-label">FULLSCREEN</span>
                     </button>
+                </div>
+                <div class="quick-row">
+                    <button id="randomTrackButton" class="quick-chip" type="button" title="Pick a random circuit">🎲 RANDOM CIRCUIT</button>
+                    <button id="muteToggle" class="quick-chip" type="button" aria-pressed="false" title="Mute audio (M)">🔊 SOUND</button>
+                    <label class="quality-chip" title="Renderer quality (applies instantly)">QUALITY
+                        <select id="qualitySelect" aria-label="Renderer quality">
+                            <option value="auto">AUTO</option>
+                            <option value="low">LOW</option>
+                            <option value="medium">MEDIUM</option>
+                            <option value="high">HIGH</option>
+                            <option value="ultra">ULTRA</option>
+                        </select>
+                    </label>
                 </div>
                 <div class="start-hint">PRESS ENTER OR TAP TO LAUNCH · F FOR FULLSCREEN</div>
                 <div id="fullscreenHint" class="fullscreen-hint" role="status" aria-live="polite"></div>
@@ -230,6 +253,8 @@
                     <span class="time-value time-cyan" id="finishBest">0:00.00</span>
                 </div>
             </div>
+            <div id="finishRecord" class="finish-record hidden"></div>
+            <div id="lapBreakdown" class="finish-laps" aria-label="Lap times"></div>
             <div class="standings-head">
                 <h3 class="standings-title">FINAL STANDINGS</h3>
                 <span class="standings-caption">8 KARTS · SORTED BY TIME</span>
@@ -239,7 +264,7 @@
                 <button id="restartButton" class="start-btn">↻ RACE AGAIN</button>
                 <button id="menuButton" class="start-btn secondary">☰ CHANGE TRACK</button>
             </div>
-            <p class="finish-hint">SCROLL FOR FULL RESULTS · ESC TO EXIT</p>
+            <p class="finish-hint">ENTER / R TO RACE AGAIN · ESC FOR THE MENU · SCROLL FOR FULL RESULTS</p>
         </div>
     </div>
 
