@@ -32,8 +32,14 @@
         <!-- speed / boost screen treatment -->
         <div id="speedFx" aria-hidden="true"></div>
         <div id="boostFlash" aria-hidden="true"></div>
+        <div id="itemFlash" aria-hidden="true"></div>
+        <div id="damageFlash" aria-hidden="true"></div>
 
         <div id="hud-top-left" class="hud-panel">
+            <div class="hud-row hud-mode-row">
+                <span id="modeBadge" class="mode-badge" data-mode="gp">GP</span>
+                <span class="hud-hint">E ITEM · R RECOVER</span>
+            </div>
             <div class="hud-row">
                 <span class="hud-label">LAP</span>
                 <span class="hud-big"><span id="lapNow">1</span><span class="hud-dim">/<span id="lapTotal">3</span></span><span id="sectorNow" class="sector-inline">S1</span></span>
@@ -41,6 +47,7 @@
             <div class="hud-row">
                 <span class="hud-label">TIME</span>
                 <span class="hud-big" id="lapTime">0:00.00</span>
+                <span id="lapDelta" class="lap-delta"></span>
             </div>
             <div class="hud-row">
                 <span class="hud-label">BEST</span>
@@ -58,6 +65,7 @@
                 <span id="trackProgressDot"></span>
             </div>
             <div id="cleanRunBadge" class="hidden">CLEAN RUN</div>
+            <div id="sectorSplit" class="sector-split" aria-live="polite"></div>
         </div>
 
         <div id="hud-top-right">
@@ -81,10 +89,18 @@
             <div class="speedo-core">
                 <span class="hud-big hud-speed" id="speedValue">0</span>
                 <span class="hud-unit">km/h</span>
+                <span id="gearValue" class="gear-value">N</span>
             </div>
         </div>
 
         <div id="hud-bottom-left">
+            <div id="itemSlot" class="item-slot empty">
+                <span id="itemIcon" class="item-icon">·</span>
+                <span class="item-copy">
+                    <b id="itemLabel">ITEM</b>
+                    <em id="itemHint">E / SPACE</em>
+                </span>
+            </div>
             <div class="drift-head">
                 <span>DRIFT CHARGE</span>
                 <span id="driftPct">0%</span>
@@ -134,6 +150,7 @@
             </div>
             <div id="trackGrid" class="track-grid"><!-- track cards injected by Menu.js --></div>
             <div id="trackSummary" class="track-summary" aria-live="polite"><!-- filled by Menu.js --></div>
+            <div id="careerStrip" class="career-strip" aria-live="polite"><!-- filled by Menu.js --></div>
 
             <div class="menu-cols">
                 <div class="menu-block">
@@ -144,6 +161,14 @@
                     <div class="block-label">DIFFICULTY</div>
                     <div id="diffChips" class="chip-row diff-row"><!-- chips injected --></div>
                     <div id="diffHint" class="diff-hint"></div>
+                </div>
+                <div class="menu-block mode-block">
+                    <div class="block-label">RACE MODE</div>
+                    <div id="modeChips" class="mode-row"><!-- chips injected --></div>
+                    <button id="ghostToggle" class="ghost-toggle" type="button"
+                            aria-pressed="true" title="Show your best-lap ghost in Time Trial">
+                        👻 GHOST ON
+                    </button>
                 </div>
                 <div class="menu-block livery-block">
                     <div class="block-label">KART LIVERY</div>
@@ -177,12 +202,24 @@
                 </div>
             </div>
 
+            <div class="menu-extras">
+                <div class="menu-block board-block">
+                    <div class="block-label">CIRCUIT RECORDS</div>
+                    <div id="menuLeaderboard" class="menu-leaderboard"><!-- filled by Menu.js --></div>
+                </div>
+                <div class="menu-block trophy-block">
+                    <div class="block-label">TROPHY CABINET</div>
+                    <div id="achievementGrid" class="achievement-grid"><!-- filled by Menu.js --></div>
+                </div>
+            </div>
+
             <div class="controls-card">
                 <div class="control-row"><span class="key">W / ↑</span><span>Accelerate</span></div>
                 <div class="control-row"><span class="key">S / ↓</span><span>Brake / Reverse</span></div>
                 <div class="control-row"><span class="key">A · D / ← · →</span><span>Steer — corners are yours!</span></div>
                 <div class="control-row"><span class="key">SHIFT</span><span>Drift — hold in a turn for a mini-turbo</span></div>
-                <div class="control-row"><span class="key">C / V</span><span>Look back · <b>ESC / P</b> Pause · <b>R</b> Restart</span></div>
+                <div class="control-row"><span class="key">E / SPACE</span><span>Use held item — turbo, shield or homing spark</span></div>
+                <div class="control-row"><span class="key">C / V</span><span>Look back · <b>R</b> Recover · <b>ESC / P</b> Pause</span></div>
                 <div class="control-row"><span class="key">📱 TAP / DRAG</span><span>Touch = left stick steer + GAS/BRAKE/DRIFT buttons</span></div>
                 <div class="control-row"><span class="key">M · F</span><span>Mute · Fullscreen · Gamepads supported</span></div>
             </div>
@@ -254,7 +291,10 @@
                 </div>
             </div>
             <div id="finishRecord" class="finish-record hidden"></div>
+            <div id="finishLeaderboard" class="finish-leaderboard hidden"></div>
             <div id="lapBreakdown" class="finish-laps" aria-label="Lap times"></div>
+            <div id="finishTelemetry" class="finish-telemetry"></div>
+            <div id="finishAchievements" class="finish-achievements hidden"></div>
             <div class="standings-head">
                 <h3 class="standings-title">FINAL STANDINGS</h3>
                 <span class="standings-caption">8 KARTS · SORTED BY TIME</span>
