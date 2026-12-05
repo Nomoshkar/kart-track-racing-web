@@ -2911,3 +2911,135 @@ select:focus-visible,
     .menu-extras { display: none; }
     .finish-leaderboard { max-width: 100%; }
 }
+
+/* ------------------------- accessibility (WCAG 2.2 AA) ------------------------- */
+
+.sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: fixed;
+    top: 10px; left: 10px;
+    z-index: 100000;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #061423;
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+    font: 700 14px 'Rajdhani', sans-serif;
+    transform: translateY(-160%);
+    transition: transform 0.15s ease;
+}
+.skip-link:focus-visible { transform: translateY(0); outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* WCAG 2.5.8 — every discrete control is at least 24×24 CSS px. */
+.tod-chip, .diff-chip, .mode-chip, .ghost-toggle, .quick-chip, .quality-chip,
+.swatch, .hud-icon-btn, .fullscreen-btn, .finish-close, .start-btn {
+    min-height: 24px;
+    min-width: 24px;
+}
+.swatch-row { grid-template-columns: repeat(5, 26px); gap: 8px; }
+.swatch { width: 26px; height: 26px; }
+.quality-chip select { min-height: 24px; }
+
+/* Text contrast floors — muted labels were below 4.5:1 on the panel. */
+.track-blurb { color: rgba(220, 236, 250, 0.80); }
+.diff-hint { color: rgba(234, 246, 255, 0.74); }
+.section-count { color: rgba(234, 246, 255, 0.78); }
+.menu-foot { color: rgba(234, 246, 255, 0.74); }
+.hud-label { color: rgba(234, 246, 255, 0.76); }
+.hud-dim { color: rgba(234, 246, 255, 0.68); }
+.hud-unit { color: rgba(234, 246, 255, 0.74); }
+.swatch-label { color: rgba(234, 246, 255, 0.76); }
+.mode-chip span { opacity: 0.82; }
+.track-laps { color: rgba(23, 224, 255, 0.9); }
+
+/* Explicit user preference (button) mirrors the OS media query. */
+body.reduce-motion .menu-orb,
+body.reduce-motion .menu-sweep,
+body.reduce-motion .menu-scan,
+body.reduce-motion .boot-scan,
+body.reduce-motion .confetti-piece,
+body.reduce-motion #toast,
+body.reduce-motion #countdownDisplay,
+body.reduce-motion #wrongWay,
+body.reduce-motion .track-card::after {
+    animation: none !important;
+    transition: none !important;
+}
+body.reduce-motion .track-card,
+body.reduce-motion .start-btn,
+body.reduce-motion .fullscreen-btn,
+body.reduce-motion .hud-icon-btn,
+body.reduce-motion .menu-orb {
+    transition: none !important;
+    transform: none !important;
+}
+
+/* High-contrast mode: brighter borders, flat panels and a stronger focus ring. */
+body.high-contrast {
+    --panel-bg: #040914;
+    --panel-border: 2px solid #ffffff;
+}
+body.high-contrast .hud-panel,
+body.high-contrast .track-card,
+body.high-contrast .track-summary,
+body.high-contrast .menu-block,
+body.high-contrast .chip-row button,
+body.high-contrast .quick-chip,
+body.high-contrast .quality-chip,
+body.high-contrast .item-slot,
+body.high-contrast .finish-card,
+body.high-contrast .mode-badge {
+    background: #040914 !important;
+    border-color: #ffffff !important;
+    box-shadow: none !important;
+}
+body.high-contrast .hud-label,
+body.high-contrast .hud-dim,
+body.high-contrast .hud-unit,
+body.high-contrast .track-blurb,
+body.high-contrast .diff-hint,
+body.high-contrast .menu-foot,
+body.high-contrast .swatch-label {
+    color: #ffffff !important;
+}
+body.high-contrast .track-card.selected,
+body.high-contrast .tod-chip.selected,
+body.high-contrast .diff-chip.selected,
+body.high-contrast .mode-chip.selected {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+body.high-contrast button:focus-visible,
+body.high-contrast select:focus-visible,
+body.high-contrast [tabindex]:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+    .track-card, .chip-row button, .quick-chip, .quality-chip, .hud-panel,
+    .finish-card, .item-slot, .fullscreen-btn, .start-btn {
+        border: 2px solid ButtonText;
+    }
+    .track-card.selected, .tod-chip.selected, .diff-chip.selected, .mode-chip.selected {
+        outline: 3px solid Highlight;
+    }
+}
+
+/* Reduce-motion also suppresses the full-screen pickup / damage flashes. */
+body.reduce-motion #boostFlash,
+body.reduce-motion #itemFlash,
+body.reduce-motion #damageFlash,
+body.reduce-motion #speedFx {
+    animation: none !important;
+    opacity: 0 !important;
+}

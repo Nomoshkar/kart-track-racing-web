@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Neon Kart Racer — a 12-circuit arcade kart racer with drift boosts, items, time trial ghosts and a fully procedural neon world.">
+    <meta name="color-scheme" content="dark">
     <title>Neon Kart Racer</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060918'/%3E%3Cpath d='M6 22 L16 8 L26 22' stroke='%2317e0ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23ff2ea6'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./css/style.css">
@@ -25,7 +27,12 @@
         <p class="boot-text">WARMING UP THE GRID…</p>
     </div>
 
-    <canvas id="gameCanvas"></canvas>
+    <a class="skip-link" href="#startButton">Skip to start race</a>
+
+    <canvas id="gameCanvas" role="img"
+            aria-label="Neon Kart race view. Use W or the up arrow to accelerate, A/D or left/right to steer, Shift to drift, E to use an item and R to recover."></canvas>
+    <div id="a11yLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="a11yAlert" class="sr-only" role="alert" aria-atomic="true"></div>
 
     <!-- ══ HUD (visible while racing) ══ -->
     <div id="hud" class="hidden">
@@ -114,16 +121,16 @@
     </div>
 
     <!-- ══ Countdown ══ -->
-    <div id="countdownDisplay" class="hidden">3</div>
+    <div id="countdownDisplay" class="hidden" role="status" aria-live="assertive" aria-atomic="true">3</div>
 
     <!-- ══ Wrong-way warning ══ -->
-    <div id="wrongWay" class="hidden">⟲ WRONG WAY</div>
+    <div id="wrongWay" class="hidden" role="alert" aria-live="assertive">⟲ WRONG WAY</div>
 
     <!-- ══ Toast notifications ══ -->
     <div id="toast" class="hidden" role="status" aria-live="polite"></div>
 
     <!-- ══ Start screen / main menu ══ -->
-    <div id="startScreen">
+    <div id="startScreen" role="main" aria-labelledby="gameTitle">
         <div class="menu-bg">
             <span class="menu-orb orb-a"></span>
             <span class="menu-orb orb-b"></span>
@@ -138,7 +145,7 @@
                 <span class="topline-sep">/</span> 12 CIRCUITS
             </div>
 
-            <h1 class="game-title">NEON&nbsp;KART<br><span>RACER</span></h1>
+            <h1 class="game-title" id="gameTitle">NEON&nbsp;KART<br><span>RACER</span></h1>
             <div class="subtitle-row">
                 <p class="subtitle">Drift. Boost. Own the track.</p>
                 <span class="season-tag">S01</span>
@@ -148,7 +155,7 @@
                 <span>SELECT CIRCUIT</span>
                 <span id="trackCount" class="section-count">12 TRACKS</span>
             </div>
-            <div id="trackGrid" class="track-grid"><!-- track cards injected by Menu.js --></div>
+            <div id="trackGrid" class="track-grid" role="group" aria-label="Circuit selection"><!-- track cards injected by Menu.js --></div>
             <div id="trackSummary" class="track-summary" aria-live="polite"><!-- filled by Menu.js --></div>
             <div id="careerStrip" class="career-strip" aria-live="polite"><!-- filled by Menu.js --></div>
 
@@ -245,8 +252,10 @@
                     </button>
                 </div>
                 <div class="quick-row">
-                    <button id="randomTrackButton" class="quick-chip" type="button" title="Pick a random circuit">🎲 RANDOM CIRCUIT</button>
-                    <button id="muteToggle" class="quick-chip" type="button" aria-pressed="false" title="Mute audio (M)">🔊 SOUND</button>
+                    <button id="randomTrackButton" class="quick-chip" type="button" title="Pick a random circuit" aria-label="Pick a random circuit">RANDOM CIRCUIT</button>
+                    <button id="muteToggle" class="quick-chip" type="button" aria-pressed="false" title="Mute audio (M)" aria-label="Mute audio">SOUND</button>
+                    <button id="contrastToggle" class="quick-chip" type="button" aria-pressed="false" title="Increase contrast of the track, rails and HUD">HIGH CONTRAST</button>
+                    <button id="motionToggle" class="quick-chip" type="button" aria-pressed="false" title="Reduce camera shake, speed lines and ambient motion">REDUCE MOTION</button>
                     <label class="quality-chip" title="Renderer quality (applies instantly)">QUALITY
                         <select id="qualitySelect" aria-label="Renderer quality">
                             <option value="auto">AUTO</option>
