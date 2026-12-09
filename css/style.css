@@ -48,11 +48,16 @@ html, body {
     border-radius: 14px;
     padding: 12px 18px;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 24px rgba(23, 224, 255, 0.07);
-    backdrop-filter: blur(8px);
+    /* ~4px per the perf contract: blur over a live WebGL canvas is a
+       per-frame cost, and 8px+ bought nothing visible at chase height. */
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
 }
 
 #hud-top-left {
-    position: absolute; top: 18px; left: 18px;
+    position: absolute;
+    top: calc(18px + env(safe-area-inset-top));
+    left: calc(18px + env(safe-area-inset-left));
     display: flex; flex-direction: column; gap: 6px;
 }
 
@@ -78,7 +83,9 @@ html, body {
 .hud-dim { color: rgba(234, 246, 255, 0.45); font-size: 18px; }
 
 #hud-top-right {
-    position: absolute; top: 18px; right: 18px;
+    position: absolute;
+    top: calc(18px + env(safe-area-inset-top));
+    right: calc(18px + env(safe-area-inset-right));
     display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
 }
 
@@ -104,7 +111,9 @@ html, body {
 #positionBadge .suffix { font-size: 13px; color: rgba(255, 210, 63, 0.8); }
 
 #hud-bottom-right {
-    position: absolute; bottom: 22px; right: 22px;
+    position: absolute;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    right: calc(22px + env(safe-area-inset-right));
     display: flex; align-items: baseline; gap: 10px;
 }
 
@@ -119,7 +128,9 @@ html, body {
 .hud-unit { font-size: 15px; color: rgba(234, 246, 255, 0.55); font-weight: 700; }
 
 #hud-bottom-left {
-    position: absolute; bottom: 26px; left: 22px;
+    position: absolute;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    left: calc(22px + env(safe-area-inset-left));
     display: flex; flex-direction: column; gap: 8px;
 }
 
@@ -133,11 +144,13 @@ html, body {
 }
 
 #driftFill {
-    height: 100%; width: 0%;
+    height: 100%; width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
     background: linear-gradient(90deg, var(--gold), var(--pink));
     box-shadow: 0 0 14px rgba(255, 46, 166, 0.8);
     border-radius: 8px;
-    transition: width 0.06s linear;
+    will-change: transform;
 }
 
 #driftBar.charged #driftFill {
@@ -268,8 +281,9 @@ html, body {
 }
 
 @keyframes grid-scroll {
-    from { background-position: 0 0; }
-    to   { background-position: 0 70px; }
+    /* transform-only so the full-screen grid stays on the compositor */
+    from { transform: perspective(600px) rotateX(62deg) scale(2.4) translateY(0); }
+    to   { transform: perspective(600px) rotateX(62deg) scale(2.4) translateY(70px); }
 }
 
 .menu-inner {
@@ -533,7 +547,8 @@ html, body {
     border: var(--panel-border);
     border-radius: 14px;
     padding: 12px 22px;
-    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
 }
 
@@ -619,7 +634,10 @@ html, body {
     z-index: 110;
     display: flex; align-items: center; justify-content: center;
     background: rgba(4, 6, 16, 0.78);
-    backdrop-filter: blur(6px);
+    /* No backdrop-filter here: the 3D race keeps rendering behind the
+       results card, so a full-screen backdrop blur re-samples the whole
+       frame every frame and halves the framerate. The dark tint carries
+       the same visual separation for free. */
 }
 
 .finish-card {
@@ -1299,11 +1317,13 @@ body.touch-controls-on #action-buttons { display: flex; }
 }
 #trackProgressFill {
     position: absolute; inset: 0 auto 0 0;
-    width: 0%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
     border-radius: inherit;
     background: linear-gradient(90deg, rgba(23, 224, 255, 0.25), var(--cyan) 55%, var(--green));
     box-shadow: 0 0 10px rgba(23, 224, 255, 0.6);
-    transition: width 0.12s linear;
+    transition: transform 0.12s linear;
 }
 .progress-tick {
     position: absolute; top: 0; bottom: 0;
@@ -1705,7 +1725,8 @@ body.touch-controls-on #action-buttons { display: flex; }
         bottom: 0;
         padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
         background: linear-gradient(180deg, rgba(4, 7, 16, 0.15), rgba(4, 7, 16, 0.92) 38%, rgba(4, 7, 16, 0.98));
-        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
         border-top: 1px solid rgba(23, 224, 255, 0.18);
         gap: 5px;
     }
@@ -1761,12 +1782,18 @@ body.touch-controls-on #action-buttons { display: flex; }
         padding-bottom: 92px;
         gap: 8px;
     }
-    .game-title { font-size: clamp(26px, 7vh, 40px); }
-    .subtitle-row { display: none; }
-    .track-grid { grid-template-columns: repeat(4, 1fr); }
-    .track-thumb { height: 34px; }
-    .track-blurb { display: none; }
-    .track-card { padding: 5px 6px 6px; }
+    .game-title { font-size: clamp(22px, 6.5vh, 36px); }
+    .subtitle-row,
+    .career-strip,
+    .menu-extras,
+    .menu-foot { display: none; }
+    .track-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .track-thumb { height: 30px; }
+    .track-blurb,
+    .track-dots,
+    .track-laps { display: none; }
+    .track-card { padding: 4px 4px 5px; gap: 2px; }
+    .track-name { font-size: 10px; }
     .track-summary { display: none; }
     .controls-card { display: none; }
     .menu-start-dock {
@@ -1777,7 +1804,8 @@ body.touch-controls-on #action-buttons { display: flex; }
         background: rgba(4, 7, 16, 0.8);
         border: 1px solid rgba(23, 224, 255, 0.2);
         border-radius: 14px;
-        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
     }
     .menu-start-dock .start-btn { width: 100%; padding: 8px 14px; font-size: 15px; }
     .start-meta, .start-hint { display: none; }
@@ -1930,13 +1958,18 @@ body.touch-controls-on #action-buttons { display: flex; }
         bottom: calc(5px + env(safe-area-inset-bottom));
         width: 68px; height: 68px;
     }
+    /* Item slot + drift bar ride above the joystick on the left edge —
+       never over the driving line in the middle of the screen. */
     body.touch-controls-on #hud-bottom-left {
-        left: 50%; right: auto;
-        bottom: calc(76px + env(safe-area-inset-bottom));
-        transform: translateX(-50%);
-        align-items: center;
-        width: clamp(132px, 22vw, 164px);
+        left: calc(8px + env(safe-area-inset-left)); right: auto;
+        bottom: calc(108px + env(safe-area-inset-bottom));
+        transform: none;
+        align-items: flex-start;
+        width: 132px;
+        gap: 4px;
     }
+    body.touch-controls-on #hud-bottom-left .drift-head,
+    body.touch-controls-on #hud-bottom-left #driftBar { width: 100%; }
     body.touch-controls-on .speedo-core .hud-speed { font-size: 20px; }
     body.touch-controls-on #virtual-joystick {
         left: calc(30px + env(safe-area-inset-left));
@@ -2041,7 +2074,8 @@ body.touch-controls-on #action-buttons { display: flex; }
     border-radius: 30px;
     padding: 7px 14px;
     cursor: pointer;
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4), 0 0 16px rgba(23, 224, 255, 0.14);
     transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s;
 }
@@ -2885,7 +2919,8 @@ select:focus-visible,
 /* pause card glassier */
 #pauseOverlay .pause-card,
 #pauseCard {
-    backdrop-filter: blur(18px) saturate(1.15);
+    -webkit-backdrop-filter: blur(4px) saturate(1.1);
+    backdrop-filter: blur(4px) saturate(1.1);
 }
 
 /* touch layout: item button matches the other small keys */
@@ -2939,7 +2974,7 @@ select:focus-visible,
 }
 .skip-link:focus-visible { transform: translateY(0); outline: 3px solid var(--gold); outline-offset: 2px; }
 
-/* WCAG 2.5.8 � every discrete control is at least 24�24 CSS px. */
+/* WCAG 2.5.8 — every discrete control is at least 24×24 CSS px. */
 .tod-chip, .diff-chip, .mode-chip, .ghost-toggle, .quick-chip, .quality-chip,
 .swatch, .hud-icon-btn, .fullscreen-btn, .finish-close, .start-btn {
     min-height: 24px;
@@ -2949,7 +2984,7 @@ select:focus-visible,
 .swatch { width: 26px; height: 26px; }
 .quality-chip select { min-height: 24px; }
 
-/* Text contrast floors � muted labels were below 4.5:1 on the panel. */
+/* Text contrast floors — muted labels were below 4.5:1 on the panel. */
 .track-blurb { color: rgba(220, 236, 250, 0.80); }
 .diff-hint { color: rgba(234, 246, 255, 0.74); }
 .section-count { color: rgba(234, 246, 255, 0.78); }
@@ -3042,4 +3077,518 @@ body.reduce-motion #damageFlash,
 body.reduce-motion #speedFx {
     animation: none !important;
     opacity: 0 !important;
+}
+
+/* ── Short landscape windows (phones + small desktop windows) ──────────
+   At ≤540px of height the full-size HUD crowds the road. Shrink the
+   panels into the corners so the kart and the road ahead stay visible.
+   Comes last on purpose: it must win the cascade ties against the
+   touch-control blocks above. */
+@media (max-height: 540px) and (orientation: landscape) {
+    /* Landscape phones: the start dock is pinned, so secondary menu blocks
+       are dropped entirely instead of making the player scroll past them. */
+    .career-strip, .menu-extras, .menu-foot, .controls-card,
+    .menu-start-dock .quick-chip, .menu-start-dock .quality-chip { display: none; }
+    .menu-start-dock .start-hint { display: none; }
+
+    #hud-top-left,
+    body.touch-controls-on #hud-top-left {
+        top: 8px; left: 8px;
+        transform: scale(0.78);
+        transform-origin: top left;
+    }
+    #hud-top-right,
+    body.touch-controls-on #hud-top-right { top: 8px; right: 10px; gap: 5px; }
+    #minimap,
+    body.touch-controls-on #minimap,
+    body.touch-controls-on #hud-top-right #minimap { width: 84px; height: 84px; border-radius: 10px; }
+    #positionBadge,
+    body.touch-controls-on #positionBadge {
+        min-width: 0; padding: 3px 10px;
+        font-size: 15px; gap: 2px;
+    }
+    .position-prefix,
+    body.touch-controls-on .position-prefix { display: none; }
+
+    /* speedo: small, centered at the very bottom edge */
+    #hud-bottom-right.speedo,
+    body.touch-controls-on #hud-bottom-right.speedo {
+        left: 50%; right: auto; bottom: 4px;
+        transform: translateX(-50%);
+        width: 68px; height: 68px;
+        padding: 0;
+    }
+    .speedo-dial { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+    .speedo-core .hud-speed { font-size: 20px; }
+    .speedo-core .hud-unit { font-size: 6px; margin-top: 1px; letter-spacing: 1px; }
+
+    /* item slot + drift bar: fine pointers park them bottom-left … */
+    #hud-bottom-left { left: 8px; bottom: 8px; gap: 3px; }
+    /* …touch devices park them above the joystick instead */
+    body.touch-controls-on #hud-bottom-left {
+        left: calc(8px + env(safe-area-inset-left));
+        bottom: calc(108px + env(safe-area-inset-bottom));
+    }
+    .drift-head, #driftBar,
+    body.touch-controls-on .drift-head,
+    body.touch-controls-on #driftBar { width: 132px; }
+    .drift-head { font-size: 7px; }
+
+    #toast { top: 16%; }
+    #wrongWay { top: 11%; }
+    #toast, #wrongWay { font-size: 13px; padding: 6px 12px; }
+    #countdownDisplay { font-size: clamp(52px, 20vh, 88px); }
+    #countdownDisplay.go { font-size: clamp(48px, 18vh, 76px); }
+    #countdownDisplay::before { width: clamp(120px, 38vh, 170px); }
+}
+
+/* ── Short desktop windows: scale the menu so it never needs to scroll ──
+   zoom scales the whole menu block uniformly (layout included), so the
+   grid, dock and dock buttons stay aligned at every tier. Thresholds
+   were measured against the dock bottom at each viewport height. */
+@media (min-width: 901px) and (min-height: 541px) and (max-height: 1520px) {
+    .menu-inner { zoom: 0.94; max-height: calc(96vh / 0.94); }
+}
+@media (min-width: 901px) and (min-height: 541px) and (max-height: 1330px) {
+    .menu-inner { zoom: 0.80; max-height: calc(96vh / 0.80); gap: 10px; }
+    .controls-card, .menu-foot { display: none; }
+}
+@media (min-width: 901px) and (min-height: 541px) and (max-height: 1080px) {
+    .menu-inner { zoom: 0.72; max-height: calc(96vh / 0.72); }
+    .menu-extras { display: none; }
+}
+@media (min-width: 901px) and (min-height: 541px) and (max-height: 900px) {
+    .menu-inner { zoom: 0.64; max-height: calc(96vh / 0.64); }
+    .career-strip { display: none; }
+}
+@media (min-width: 901px) and (min-height: 541px) and (max-height: 768px) {
+    .menu-inner { zoom: 0.58; max-height: calc(96vh / 0.58); gap: 8px; }
+    .subtitle-row, .menu-topline { display: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SEASON 4 — Agent A (CSS / responsive) safe fixes.
+   Appended last so these win cascade ties over the Season-3 blocks
+   above. Scoped so the desktop zoom tiers just above are untouched:
+   every rule below is width/height/orientation/pointer-gated except
+   the global hygiene, focus, motion, contrast and ultrawide rules.
+   Report: plans/season4-agentA-css.md (item numbers match comments).
+   ════════════════════════════════════════════════════════════════ */
+
+/* A1 — no pull-to-refresh / rubber-band bounce escaping the race. */
+html, body { overscroll-behavior: none; }
+
+/* A2 — kill the grey tap flash on chips, cards and touch buttons. */
+* { -webkit-tap-highlight-color: transparent; }
+
+/* A3 — stop iOS inflating text on rotation (HUD/menu distortion). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* A4 — buttons inherit the theme font/colour; manipulation removes
+   the double-tap-zoom delay on menu/dialog buttons. The racing
+   touch buttons keep touch-action:none via their ID selectors. */
+button { font: inherit; color: inherit; touch-action: manipulation; }
+
+/* A5 — gold focus ring for the keyboard-focusable pieces the cyan
+   button rule did not emphasise (canvas, links, cards, swatches). */
+canvas:focus-visible,
+a:focus-visible,
+.track-card:focus-visible,
+.swatch:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+/* A7 (pause part) — the JS-injected pause sheet uses blur(7px);
+   beat it on specificity (not order) and drop to the 4px contract. */
+.nk-pause.is-open {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+/* A9 — reserve the scrollbar gutter so the menu/finish layout does
+   not jump sideways when scrolling becomes necessary. */
+.menu-inner,
+#finishOverlay { scrollbar-gutter: stable; }
+
+/* A10 — on touch devices a tapped :hover transform sticks after the
+   tap (lifted card/chip). Selected states still lift on purpose. */
+@media (hover: none), (pointer: coarse) {
+    .track-card:hover,
+    .tod-chip:hover,
+    .diff-chip:hover,
+    .mode-chip:hover,
+    .start-btn:hover,
+    .fullscreen-btn:hover,
+    .quick-chip:hover,
+    .quality-chip:hover,
+    .hud-icon-btn:hover,
+    .swatch:hover { transform: none; }
+}
+
+/* A11 — OS reduced-motion: silence every looping/decorative
+   animation (the Season-3 list missed grid, halo, sheen, shimmer…). */
+@media (prefers-reduced-motion: reduce) {
+    .menu-orb, .menu-sweep, .menu-scan, .boot-scan, .boot-logo,
+    .boot-loader span, .confetti-piece, #toast, #countdownDisplay,
+    #countdownDisplay::before, #wrongWay, .game-title,
+    .game-title span, #startScreen .menu-bg::after,
+    .menu-bg::before, .start-btn, .start-btn::after,
+    .finish-card::before, .finish-medal, .track-card::after,
+    .live-dot, #driftBar.charged #driftFill, #speedFx.boosting,
+    .sector-split.show, .item-slot.pop, .achievement-pill,
+    .standing-row, #positionBadge.gained, #positionBadge.lost,
+    #boostLabel, .boot-logo { animation: none !important; }
+    .track-card, .tod-chip, .diff-chip, .mode-chip, .start-btn,
+    .fullscreen-btn, .hud-icon-btn, .quick-chip, .quality-chip,
+    .swatch, .ghost-toggle, .finish-close { transition: none !important; }
+}
+
+/* A12 — same expansion for the in-game REDUCE MOTION toggle. */
+body.reduce-motion .menu-orb,
+body.reduce-motion .menu-sweep,
+body.reduce-motion .menu-scan,
+body.reduce-motion .boot-scan,
+body.reduce-motion .boot-logo,
+body.reduce-motion .boot-loader span,
+body.reduce-motion .confetti-piece,
+body.reduce-motion #toast,
+body.reduce-motion #countdownDisplay,
+body.reduce-motion #countdownDisplay::before,
+body.reduce-motion #wrongWay,
+body.reduce-motion .game-title,
+body.reduce-motion .game-title span,
+body.reduce-motion #startScreen .menu-bg::after,
+body.reduce-motion .menu-bg::before,
+body.reduce-motion .start-btn,
+body.reduce-motion .start-btn::after,
+body.reduce-motion .finish-card::before,
+body.reduce-motion .finish-medal,
+body.reduce-motion .track-card::after,
+body.reduce-motion .live-dot,
+body.reduce-motion #driftBar.charged #driftFill,
+body.reduce-motion #speedFx.boosting,
+body.reduce-motion .sector-split.show,
+body.reduce-motion .item-slot.pop,
+body.reduce-motion .achievement-pill,
+body.reduce-motion .standing-row,
+body.reduce-motion #positionBadge.gained,
+body.reduce-motion #positionBadge.lost,
+body.reduce-motion #boostLabel { animation: none !important; }
+body.reduce-motion .tod-chip,
+body.reduce-motion .diff-chip,
+body.reduce-motion .mode-chip,
+body.reduce-motion .quick-chip,
+body.reduce-motion .quality-chip,
+body.reduce-motion .swatch,
+body.reduce-motion .ghost-toggle,
+body.reduce-motion .finish-close { transition: none !important; }
+
+/* A13 — high-contrast: flat white-bordered panels + white text for
+   the controls/labels the Season-3 pass did not reach. */
+body.high-contrast .ghost-toggle,
+body.high-contrast .mode-chip,
+body.high-contrast #minimap,
+body.high-contrast #hud-bottom-right.speedo,
+body.high-contrast .finish-close,
+body.high-contrast .nk-pause__btn,
+body.high-contrast .livery-preview,
+body.high-contrast .board-block,
+body.high-contrast .trophy-block,
+body.high-contrast .telemetry-tile,
+body.high-contrast .standing-row,
+body.high-contrast .sector-split {
+    background: #040914 !important;
+    border-color: #ffffff !important;
+    box-shadow: none !important;
+}
+body.high-contrast .hud-hint,
+body.high-contrast .block-label,
+body.high-contrast .section-head,
+body.high-contrast .start-meta,
+body.high-contrast .start-hint,
+body.high-contrast .career-strip,
+body.high-contrast .board-row,
+body.high-contrast .trophy,
+body.high-contrast .finish-hint,
+body.high-contrast .standings-caption,
+body.high-contrast .sector-best,
+body.high-contrast .telemetry-tile em,
+body.high-contrast .finish-subline,
+body.high-contrast .menu-topline,
+body.high-contrast .standings-title { color: #ffffff !important; }
+
+/* A14 — forced-colors (Windows HC): give the remaining discrete
+   controls a ButtonText border and a Highlight selected ring. */
+@media (forced-colors: active) {
+    .ghost-toggle, .mode-chip, .hud-icon-btn, .finish-close,
+    .swatch, .livery-preview, .sector-split, .menu-topline {
+        border: 2px solid ButtonText;
+    }
+    .quick-chip[aria-pressed="true"],
+    .ghost-toggle.selected,
+    .swatch.selected { outline: 3px solid Highlight; outline-offset: 2px; }
+}
+
+/* A15/A16 — ultrawide: pull the HUD corners in from the bezels and
+   give the menu room to breathe instead of a skinny centred column
+   with the kart controls stranded at the screen edges. */
+@media (min-width: 2100px) {
+    #hud-top-left { left: max(18px, calc(50vw - 980px)); }
+    #hud-top-right { right: max(18px, calc(50vw - 980px)); }
+    #hud-bottom-left { left: max(22px, calc(50vw - 980px)); }
+    #hud-bottom-right { right: max(22px, calc(50vw - 980px)); }
+    .menu-inner { width: min(1180px, 94vw); max-width: 1180px; }
+}
+
+/* A19 — toast / wrong-way must never overflow narrow windows. */
+#toast,
+#wrongWay {
+    max-width: min(92vw, 680px);
+    box-sizing: border-box;
+    text-align: center;
+}
+
+/* A20 — the sector split card is absolutely positioned with
+   nowrap text; on a 320px phone it ran off the right edge. */
+.sector-split { max-width: calc(100vw - 16px); }
+@media (max-width: 640px) {
+    .sector-split { white-space: normal; flex-wrap: wrap; row-gap: 2px; }
+}
+
+/* A22 — short portrait phones (431–640px wide): park the item/drift
+   stack closer above the joystick so it stops covering the kart. */
+@media (hover: none) and (pointer: coarse) and (min-width: 431px) and (max-width: 640px) and (orientation: portrait) and (max-height: 700px) {
+    body.touch-controls-on #hud-bottom-left {
+        bottom: calc(156px + env(safe-area-inset-bottom));
+        width: 140px;
+    }
+}
+
+/* A21 — very narrow portrait (≤430px): shrink the whole touch
+   geometry so joystick, centred speedo and GAS cluster cannot
+   overlap (at 320px the stock sizes collide), and pull the item
+   stack down to the smaller joystick. */
+@media (hover: none) and (pointer: coarse) and (max-width: 430px) and (orientation: portrait) {
+    body.touch-controls-on #virtual-joystick {
+        width: 80px; height: 80px;
+        left: calc(10px + env(safe-area-inset-left));
+        bottom: calc(40px + env(safe-area-inset-bottom));
+    }
+    body.touch-controls-on #joystick-knob { width: 44px; height: 44px; }
+    body.touch-controls-on #action-buttons {
+        right: calc(8px + env(safe-area-inset-right));
+        bottom: calc(44px + env(safe-area-inset-bottom));
+        gap: 8px;
+    }
+    body.touch-controls-on #boost-btn { width: 64px; height: 64px; }
+    body.touch-controls-on #brake-btn,
+    body.touch-controls-on #drift-btn,
+    body.touch-controls-on #item-btn { width: 44px; height: 44px; }
+    .touch-small-row { gap: 8px; padding: 5px 8px; }
+    body.touch-controls-on #hud-bottom-right.speedo {
+        width: 60px; height: 60px;
+        bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+    body.touch-controls-on .speedo-core .hud-speed { font-size: 18px; }
+    body.touch-controls-on #hud-bottom-left {
+        bottom: calc(134px + env(safe-area-inset-bottom));
+        width: 132px;
+    }
+    body.touch-controls-on #hud-top-left { transform: scale(0.66); }
+    body.touch-controls-on #minimap { width: 76px; height: 76px; }
+}
+
+/* A23 — tiny phones (≤380px): the wide-tracked title/boot wordmark
+   and subtitle overflowed or wrapped onto the START dock. */
+@media (max-width: 380px) {
+    .game-title { font-size: clamp(24px, 9vw, 34px); letter-spacing: 3px; }
+    .game-title span { letter-spacing: 8px; padding-left: 8px; }
+    .boot-logo { letter-spacing: 4px; }
+    .boot-logo small { letter-spacing: 9px; padding-left: 9px; }
+    .subtitle { font-size: 9px; letter-spacing: 3px; line-height: 1.5; }
+    .menu-topline { font-size: 6px; letter-spacing: 1.5px; }
+}
+
+/* A24 — coarse pointers get ≥44px-tall menu chips (was 24–32px
+   tall, a mis-tap magnet for the mode/difficulty pickers). */
+@media (hover: none), (pointer: coarse) {
+    .tod-chip, .diff-chip { min-height: 44px; padding: 10px 18px; }
+    .mode-chip { min-height: 44px; padding: 8px 14px; justify-content: center; }
+    .ghost-toggle { min-height: 44px; padding: 9px 14px; }
+}
+
+/* A25 — coarse swatches on phones: 26px discs were hard to hit;
+   38px still fits a 320px row (5×38 + gaps + label ≈ 278px). */
+@media (hover: none) and (pointer: coarse) and (max-width: 640px) {
+    .swatch-row { grid-template-columns: repeat(5, 38px); gap: 8px; }
+    .swatch { width: 38px; height: 38px; }
+}
+
+/* A26 — the pause button was 32×29px on phones; make it a proper
+   44px touch target (it sits next to the minimap, mid-race). */
+@media (hover: none), (pointer: coarse) {
+    .hud-icon-btn { width: 44px; height: 44px; }
+}
+
+/* A27 — quick-row chips (sound/contrast/motion/quality) were
+   ~28px tall on phones; 44px minimum, with a roomier select. */
+@media (hover: none), (pointer: coarse) {
+    .quick-chip, .quality-chip { min-height: 44px; padding: 9px 14px; font-size: 10px; }
+    .quality-chip select { min-height: 32px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* A28 — finish-screen close button: 34px on phones → 44px. */
+@media (hover: none), (pointer: coarse) {
+    .finish-close { width: 44px; height: 44px; }
+}
+
+/* A29 — finish times must wrap, not squeeze, on ≤430px. */
+@media (max-width: 430px) {
+    .finish-times { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
+}
+
+/* A30 — standings rows: let the name truncate instead of pushing
+   the time cell off a 320–430px finish card. */
+@media (max-width: 430px) {
+    .standing-row { grid-template-columns: 26px minmax(0, 1fr) auto; }
+    .standing-row .name {
+        min-width: 0; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap;
+    }
+    .standing-row .time { white-space: nowrap; }
+}
+
+/* A31 — track summary name/stats were nowrap and could overflow
+   the card on tiny phones; allow both to wrap. */
+@media (max-width: 430px) {
+    .track-summary { gap: 4px 10px; }
+    .track-summary .ts-name { white-space: normal; }
+    .track-summary .ts-stats { white-space: normal; flex-wrap: wrap; }
+}
+
+/* A32 — small tablets/laptops (901–1180px): the 4-column option
+   grid (TOD+difficulty+mode+livery) overflowed the 96vw menu;
+   use two centred columns in this band. */
+@media (min-width: 901px) and (max-width: 1180px) {
+    .menu-cols { grid-template-columns: repeat(2, auto); justify-content: center; }
+}
+
+/* A33 — tablet portrait (641–900px): the START dock sat below the
+   fold of a scrolling menu; pin it sticky to the menu bottom
+   (the phones already pin it fixed at ≤640px). */
+@media (min-width: 641px) and (max-width: 900px) and (orientation: portrait) {
+    .menu-start-dock {
+        position: sticky;
+        bottom: 0;
+        z-index: 6;
+        margin-top: 4px;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        background: linear-gradient(180deg, rgba(4, 7, 16, 0.12), rgba(4, 7, 16, 0.94) 42%);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        border-top: 1px solid rgba(23, 224, 255, 0.18);
+        border-radius: 0 0 14px 14px;
+    }
+}
+
+/* A34 — very short landscape (≤440px tall): shrink the touch
+   controls again (never below 44px targets) so the road centre
+   stays clear on phones held at 320–440px of height. */
+@media (max-height: 440px) and (orientation: landscape) {
+    body.touch-controls-on #virtual-joystick {
+        width: 80px; height: 80px;
+        left: calc(24px + env(safe-area-inset-left));
+        bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+    body.touch-controls-on #joystick-knob { width: 40px; height: 40px; }
+    body.touch-controls-on #action-buttons {
+        right: calc(24px + env(safe-area-inset-right));
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        gap: 6px;
+    }
+    body.touch-controls-on #boost-btn { width: 54px; height: 54px; }
+    body.touch-controls-on #brake-btn,
+    body.touch-controls-on #drift-btn,
+    body.touch-controls-on #item-btn { width: 44px; height: 44px; }
+    body.touch-controls-on .touch-small-row { gap: 6px; padding: 4px 7px; }
+    body.touch-controls-on #hud-bottom-left {
+        bottom: calc(100px + env(safe-area-inset-bottom));
+    }
+}
+
+/* A35 — very short landscape: shrink the HUD corners a notch more
+   so minimap + panels stop eating a third of a 360px-tall road. */
+@media (max-height: 440px) and (orientation: landscape) {
+    #hud-top-left,
+    body.touch-controls-on #hud-top-left {
+        transform: scale(0.72);
+        transform-origin: top left;
+    }
+    #minimap,
+    body.touch-controls-on #hud-top-right #minimap { width: 72px; height: 72px; }
+    #hud-bottom-right.speedo,
+    body.touch-controls-on #hud-bottom-right.speedo { width: 60px; height: 60px; }
+    .speedo-core .hud-speed,
+    body.touch-controls-on .speedo-core .hud-speed { font-size: 18px; }
+    #positionBadge,
+    body.touch-controls-on #positionBadge { font-size: 13px; padding: 3px 8px; }
+}
+
+/* A36 — very short landscape menu/finish compaction: drop the
+   decorative livery art (swatches remain), slim thumbs, and make
+   the finish buttons reachable without scrolling at 360px tall. */
+@media (max-height: 440px) and (orientation: landscape) {
+    .livery-preview { display: none; }
+    .track-thumb { height: 24px; }
+    .menu-cols { gap: 10px; }
+    .finish-card { gap: 8px; padding-top: 16px; padding-bottom: 12px; }
+    .finish-card .finish-title { font-size: 18px; }
+    .finish-times { gap: 18px; }
+    .standing-row { padding: 4px 10px; }
+}
+
+/* A37 — short-landscape safe-area re-assertion: the ≤540px block
+   used plain 8px offsets that ignored notches; restore env() on
+   the HUD corners, the fine-pointer speedo and item stack, and
+   keep the pinned landscape dock clear of both side notches. */
+@media (max-height: 540px) and (orientation: landscape) {
+    #hud-top-left,
+    body.touch-controls-on #hud-top-left {
+        top: calc(8px + env(safe-area-inset-top));
+        left: calc(8px + env(safe-area-inset-left));
+    }
+    #hud-top-right,
+    body.touch-controls-on #hud-top-right {
+        top: calc(8px + env(safe-area-inset-top));
+        right: calc(8px + env(safe-area-inset-right));
+    }
+    #hud-bottom-left {
+        left: calc(8px + env(safe-area-inset-left));
+        bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+    /* touch #hud-bottom-left already carries env() from the ≤540
+       block (and the ≤440 block above parks it closer); fine
+       pointers get the plain-8px fix from the rule just above. */
+    #hud-bottom-right.speedo,
+    body.touch-controls-on #hud-bottom-right.speedo {
+        bottom: calc(4px + env(safe-area-inset-bottom));
+    }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+    .menu-start-dock {
+        width: min(560px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px));
+    }
+}
+
+/* A38 — the quality <select> had appearance:none and no affordance;
+   restore a visible cyan chevron so it reads as a dropdown. */
+.quality-chip select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2317e0ff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    background-size: 9px 6px;
 }

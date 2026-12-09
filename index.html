@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="description" content="Neon Kart Racer — a 12-circuit arcade kart racer with drift boosts, items, time trial ghosts and a fully procedural neon world.">
     <meta name="color-scheme" content="dark">
     <title>Neon Kart Racer</title>
@@ -234,7 +234,7 @@
             <div class="menu-start-dock">
                 <div class="start-meta" id="startMeta">3 LAPS · 7 RIVALS · DAY</div>
                 <div class="start-dock-row">
-                    <button id="startButton" class="start-btn">▶ START RACE</button>
+                    <button id="startButton" class="start-btn" type="button">▶ START RACE</button>
                     <button id="fullscreenToggle" class="fullscreen-btn" type="button"
                             aria-pressed="false" aria-label="Enter fullscreen"
                             title="Enter fullscreen (F)">
@@ -310,8 +310,8 @@
             </div>
             <div id="standingsList"></div>
             <div class="finish-buttons">
-                <button id="restartButton" class="start-btn">↻ RACE AGAIN</button>
-                <button id="menuButton" class="start-btn secondary">☰ CHANGE TRACK</button>
+                <button id="restartButton" class="start-btn" type="button">↻ RACE AGAIN</button>
+                <button id="menuButton" class="start-btn secondary" type="button">☰ CHANGE TRACK</button>
             </div>
             <p class="finish-hint">ENTER / R TO RACE AGAIN · ESC FOR THE MENU · SCROLL FOR FULL RESULTS</p>
         </div>
@@ -347,7 +347,7 @@
             }
         });
     </script>
-    <div id="errorBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;
+    <div id="errorBanner" role="alert" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;
          padding:16px 20px;background:#3a0d0d;color:#ffcccc;font-family:monospace;font-size:13px;
          white-space:pre-wrap;word-break:break-word;border-bottom:2px solid #ff5555;
          max-height:80vh;overflow:auto"></div>

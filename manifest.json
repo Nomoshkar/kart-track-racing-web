@@ -4,7 +4,7 @@
   "description": "Drift. Boost. Own the track. A Mario-Kart-style arcade racer built with Babylon.js.",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#060918",
   "theme_color": "#060918",
   "lang": "en",
@@ -13,7 +13,19 @@
   "icons": [
     {
       "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060918'/%3E%3Cpath d='M6 22 L16 8 L26 22' stroke='%2317e0ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23ff2ea6'/%3E/svg%3E",
-      "sizes": "any",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060918'/%3E%3Cpath d='M6 22 L16 8 L26 22' stroke='%2317e0ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23ff2ea6'/%3E/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060918'/%3E%3Cpath d='M6 22 L16 8 L26 22' stroke='%2317e0ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23ff2ea6'/%3E/svg%3E",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "maskable"
     }
