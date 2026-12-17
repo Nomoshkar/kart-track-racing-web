@@ -3922,9 +3922,68 @@ body.high-contrast .volume-chip { border-color: #ffffff !important; }
     }
 }
 /* Keep the recover key at the same 44 px touch target as its row mates
-   on very narrow portrait screens (320–430 px). */
+   on very narrow portrait screens (320-430 px). */
 @media (hover: none) and (pointer: coarse) and (max-width: 430px) and (orientation: portrait) {
     body.touch-controls-on #recover-btn { width: 44px; height: 44px; }
     body.touch-controls-on #recover-btn::before { font-size: 14px; }
     body.touch-controls-on #recover-btn .touch-label { font-size: 5.5px; }
+}
+
+/* Short/narrow portrait phones: the ITEM / DRIFT text stack and the action
+   row used to sit right on top of the player kart at the grid (320x568 hid
+   most of it; 360x640-375x667 clipped its wheels). Keep the stack narrow
+   enough to clear the kart's left edge on short viewports and drop the
+   action cluster to the bottom edge with GAS right-aligned, while keeping
+   every key >= 44 px. */
+@media (hover: none) and (pointer: coarse) and (max-width: 430px) and (orientation: portrait) {
+    body.touch-controls-on #action-buttons {
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        gap: 4px;
+        align-items: flex-end;
+    }
+    body.touch-controls-on .touch-small-row {
+        padding: 3px 6px;
+        gap: 6px;
+    }
+    body.touch-controls-on #boost-btn { width: 60px; height: 60px; }
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 430px) and (orientation: portrait) and (max-height: 760px) {
+    body.touch-controls-on #hud-bottom-left {
+        left: calc(8px + env(safe-area-inset-left));
+        width: 100px;
+        bottom: calc(134px + env(safe-area-inset-bottom));
+    }
+    body.touch-controls-on #hud-bottom-left .item-slot {
+        min-width: 0;
+        width: 100%;
+        padding: 4px 5px 4px 4px;
+        gap: 4px;
+        border-radius: 12px;
+    }
+    body.touch-controls-on #hud-bottom-left .item-icon {
+        width: 24px; height: 24px;
+        flex: 0 0 24px;
+        font-size: 13px;
+    }
+    body.touch-controls-on #hud-bottom-left #itemLabel {
+        font-size: 10px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    body.touch-controls-on #hud-bottom-left #itemHint {
+        font-size: 7.5px;
+        letter-spacing: 0.2px;
+        margin-top: 2px;
+        white-space: nowrap;
+    }
+    body.touch-controls-on #hud-bottom-left .drift-head {
+        font-size: 6.5px;
+        letter-spacing: 0.6px;
+    }
+    body.touch-controls-on #hud-bottom-left #driftBar { width: 100%; }
+    body.touch-controls-on #hud-bottom-left #boostLabel,
+    body.touch-controls-on #hud-bottom-left #slipstreamLabel {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
 }
