@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Neon Kart Racer">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060918'/%3E%3Cpath d='M6 22 L16 8 L26 22' stroke='%2317e0ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23ff2ea6'/%3E/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060918'/%3E%3Cpath d='M6 22 L16 8 L26 22' stroke='%2317e0ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23ff2ea6'/%3E%3C/svg%3E">
     <script src="./app.js" defer></script>
   <!-- STATIC_SITE_LOADER_END -->
 </head>
@@ -117,6 +117,7 @@
                 <div class="drift-segments" aria-hidden="true"></div>
             </div>
             <div id="boostLabel" class="hidden">BOOST!</div>
+            <div id="slipstreamLabel" class="hidden" aria-hidden="true">SLIPSTREAM</div>
         </div>
     </div>
 
@@ -256,14 +257,18 @@
                     <button id="muteToggle" class="quick-chip" type="button" aria-pressed="false" title="Mute audio (M)" aria-label="Mute audio">SOUND</button>
                     <button id="contrastToggle" class="quick-chip" type="button" aria-pressed="false" title="Increase contrast of the track, rails and HUD">HIGH CONTRAST</button>
                     <button id="motionToggle" class="quick-chip" type="button" aria-pressed="false" title="Reduce camera shake, speed lines and ambient motion">REDUCE MOTION</button>
-                    <label class="quality-chip" title="Renderer quality (applies instantly)">QUALITY
-                        <select id="qualitySelect" aria-label="Renderer quality">
+                    <label class="quality-chip" title="Renderer quality (reloads the page to apply)">QUALITY
+                        <select id="qualitySelect" aria-label="Renderer quality (reloads to apply)">
                             <option value="auto">AUTO</option>
                             <option value="low">LOW</option>
                             <option value="medium">MEDIUM</option>
                             <option value="high">HIGH</option>
                             <option value="ultra">ULTRA</option>
                         </select>
+                    </label>
+                    <label class="volume-chip" title="Master volume">
+                        <span class="volume-label" aria-hidden="true">VOL</span>
+                        <input id="volumeRange" type="range" min="0" max="100" step="5" value="50" aria-label="Master volume">
                     </label>
                 </div>
                 <div class="start-hint">PRESS ENTER OR TAP TO LAUNCH · F FOR FULLSCREEN</div>
@@ -311,9 +316,10 @@
             <div id="standingsList"></div>
             <div class="finish-buttons">
                 <button id="restartButton" class="start-btn" type="button">↻ RACE AGAIN</button>
+                <button id="nextTrackButton" class="start-btn secondary" type="button">▶ NEXT CIRCUIT</button>
                 <button id="menuButton" class="start-btn secondary" type="button">☰ CHANGE TRACK</button>
             </div>
-            <p class="finish-hint">ENTER / R TO RACE AGAIN · ESC FOR THE MENU · SCROLL FOR FULL RESULTS</p>
+            <p class="finish-hint">ENTER / R AGAIN · N NEXT CIRCUIT · ESC MENU · SCROLL FOR FULL RESULTS</p>
         </div>
     </div>
 
